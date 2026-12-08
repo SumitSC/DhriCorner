@@ -136,11 +136,12 @@ document.getElementById('year').textContent=new Date().getFullYear();
 })();
 
 
-// Enquiry form: emails the seller via FormSubmit.
+// Enquiry form: emails the seller via Web3Forms (https://web3forms.com).
 (function(){
  const form=document.getElementById('enquiryForm'); if(!form)return;
  const status=document.getElementById('enqStatus'), btn=document.getElementById('enqBtn');
- const SELLER_EMAIL='dhrisandamedhi37@gmail.com';
+ // Paste the Access Key that Web3Forms emailed to the seller. (It is safe to be public.)
+ const ACCESS_KEY='53d61b77-f7dd-4374-a1e6-2a9824cb8889';
  form.addEventListener('submit',async e=>{
   e.preventDefault();
   const v=id=>document.getElementById(id).value.trim();
@@ -149,27 +150,21 @@ document.getElementById('year').textContent=new Date().getFullYear();
   if(!name||!phone){status.className='err';status.textContent='Please enter your name and WhatsApp number.';return}
   if(!/^[0-9]{10}$/.test(phone)){status.className='err';status.textContent='Please enter a valid 10-digit WhatsApp number.';return}
   if(form.elements._honey.value)return;
+  if(!ACCESS_KEY){status.className='err';status.textContent='Enquiry email is not set up yet. Please WhatsApp us on 8638770720.';return}
   btn.disabled=true;status.textContent='Sending your enquiry…';
   let emailed=false, reason='';
   try{
-   const res=await fetch('https://formsubmit.co/ajax/'+SELLER_EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify({_subject:"New enquiry from "+name+" - Dhri's Corner",_template:'table',_captcha:'false',
+   const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify({access_key:ACCESS_KEY,subject:"New enquiry from "+name+" - Dhri's Corner",from_name:"Dhri's Corner website",
      Name:name,'WhatsApp number':phone,'WhatsApp link':'https://wa.me/91'+phone,Enquiry:message||'(no message)'})});
    const data=await res.json().catch(()=>({}));
-   emailed=res.ok&&data.success!=='false'&&data.success!==false;
+   emailed=res.ok&&data.success===true;
    if(!emailed)reason=data.message||('Server replied '+res.status);
-   console.log('FormSubmit response',res.status,data);
   }catch(err){reason='Network/browser blocked the request ('+err.message+')';console.error(err);}
   if(emailed){status.textContent='Thank you, '+name+'! Your enquiry has been emailed to us. We will get back to you soon.';form.reset();}
   else{status.className='err';status.textContent='Sorry, we could not send your enquiry. Please WhatsApp us on 8638770720 instead. ['+reason+']';}
-  btn.disabled=false; });
-})();
-
-// Seller tools stay hidden from buyers. Only visible when the page address ends with #seller-studio.
-(function(){
- const sec=document.getElementById('seller-studio'); if(!sec)return;
- function check(){ if(location.hash==='#seller-studio'){sec.style.display='';sec.scrollIntoView();} else sec.style.display='none'; }
- window.addEventListener('hashchange',check); check();
+  btn.disabled=false;
+ });
 })();
 </script>
 
